@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/core-unit-promotion",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Promotions for civ-clone: what a unit has earned, the helpers that grant, check and revoke them, and the rule types and effect builders a game's promotions are made of.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/core-unit-promotion.git",
