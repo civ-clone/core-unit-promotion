@@ -69,10 +69,10 @@ describe('promotionRequirements', (): void => {
   it('is the first answer, or null', (): void => {
     const { dependencies } = withTree();
 
-    expect(promotionRequirements(CombatII, dependencies)).to.eql({
+    expect(promotionRequirements(CombatII, null, dependencies)).to.eql({
       needs: [CombatI],
     });
-    expect(promotionRequirements(Unlisted, dependencies)).to.null;
+    expect(promotionRequirements(Unlisted, null, dependencies)).to.null;
   });
 });
 
@@ -97,6 +97,29 @@ describe('canChoosePromotion', (): void => {
     unitImprovementRegistry.register(new GarrisonII(swordsman));
 
     expect(canChoosePromotion(swordsman, PikeLine, dependencies)).to.true;
+  });
+});
+
+describe('PromotionAllowed', (): void => {
+  it('is asked about the unit choosing, or null in general', (): void => {
+    const { dependencies, ruleRegistry, unit } = setUp(),
+      swordsman = unit(),
+      asked: (Unit | null)[] = [];
+
+    ruleRegistry.register(
+      new PromotionClass(new Effect(() => 'foot')),
+      new PromotionAllowed(
+        new Effect((PromotionType: typeof Promotion, asking: Unit | null) => {
+          asked.push(asking);
+
+          return asking === null ? {} : undefined;
+        })
+      )
+    );
+
+    expect(promotionRequirements(CombatI, null, dependencies)).to.eql({});
+    expect(canChoosePromotion(swordsman, CombatI, dependencies)).to.false;
+    expect(asked).to.eql([null, swordsman]);
   });
 });
 

@@ -1,4 +1,5 @@
 import Promotion from '../Promotion';
+import Unit from '@civ-clone/core-unit/Unit';
 import Rule from '@civ-clone/core-rule/Rule';
 
 /** What a unit needs to take a promotion. */
@@ -14,10 +15,12 @@ export interface PromotionRequirements {
 
 /**
  * Who may choose `Promotion`, and what it needs: the first answer that isn't `undefined`. A promotion with no answer
- *  is never offered as a choice, though it can still be granted.
+ *  is never offered as a choice, though it can still be granted. `unit` is the unit choosing, so a rule can answer by
+ *  its player (an advance it needs) or the game; `null` when the question is about the promotion in general (a
+ *  Civilopedia's page), where a rule answers with what it needs at most.
  */
 export class PromotionAllowed extends Rule<
-  [Promotion: typeof Promotion],
+  [Promotion: typeof Promotion, unit: Unit | null],
   PromotionRequirements | undefined
 > {}
 

@@ -10,8 +10,11 @@ const Order_1 = require("@civ-clone/core-rule/Order");
 /** `UnitType`'s promotion class: the first `PromotionClass` answer, or `null` for none. */
 const promotionClassOf = (UnitType, { ruleRegistry = RuleRegistry_1.instance } = {}) => { var _a; return (_a = (0, promotions_1.firstAnswer)(ruleRegistry, PromotionClass_1.default, UnitType)) !== null && _a !== void 0 ? _a : null; };
 exports.promotionClassOf = promotionClassOf;
-/** What `PromotionType` needs: the first `PromotionAllowed` answer, or `null` when it can't be chosen. */
-const promotionRequirements = (PromotionType, { ruleRegistry = RuleRegistry_1.instance } = {}) => { var _a; return (_a = (0, promotions_1.firstAnswer)(ruleRegistry, PromotionAllowed_1.PromotionAllowed, PromotionType)) !== null && _a !== void 0 ? _a : null; };
+/**
+ * What `PromotionType` needs, for `unit` (or in general, for `null`): the first `PromotionAllowed` answer, or `null`
+ *  when it can't be chosen.
+ */
+const promotionRequirements = (PromotionType, unit = null, { ruleRegistry = RuleRegistry_1.instance } = {}) => { var _a; return (_a = (0, promotions_1.firstAnswer)(ruleRegistry, PromotionAllowed_1.PromotionAllowed, PromotionType, unit)) !== null && _a !== void 0 ? _a : null; };
 exports.promotionRequirements = promotionRequirements;
 /**
  * Whether `unit` may choose `PromotionType` now: it can be chosen (`PromotionAllowed`), the unit's type has a class
@@ -20,7 +23,7 @@ exports.promotionRequirements = promotionRequirements;
  */
 const canChoosePromotion = (unit, PromotionType, dependencies = {}) => {
     var _a;
-    const requirements = (0, exports.promotionRequirements)(PromotionType, dependencies), unitClass = (0, exports.promotionClassOf)(unit.constructor, dependencies);
+    const requirements = (0, exports.promotionRequirements)(PromotionType, unit, dependencies), unitClass = (0, exports.promotionClassOf)(unit.constructor, dependencies);
     if (requirements === null || unitClass === null) {
         return false;
     }

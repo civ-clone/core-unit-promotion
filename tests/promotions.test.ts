@@ -19,6 +19,7 @@ class Veteran extends Promotion {}
 class CombatI extends Promotion {}
 class CombatII extends Promotion {}
 class Fortified extends UnitImprovement {}
+class Barracks {}
 
 describe('promotionsOf, hasPromotion and promotionLevel', (): void => {
   it('see only promotions, in the order they were registered', (): void => {
@@ -77,7 +78,7 @@ describe('grantPromotion', (): void => {
   it('asks GrantPromotion with the unit, the promotion and the cause', (): void => {
     const { dependencies, ruleRegistry, unit } = setUp(),
       swordsman = unit(),
-      asked: [Unit, typeof Promotion, PromotionCause][] = [];
+      asked: [Unit, typeof Promotion, PromotionCause, unknown][] = [];
 
     ruleRegistry.register(
       new GrantPromotion(
@@ -85,9 +86,10 @@ describe('grantPromotion', (): void => {
           (
             asking: Unit,
             PromotionType: typeof Promotion,
-            cause: PromotionCause
+            cause: PromotionCause,
+            source: unknown
           ): undefined => {
-            asked.push([asking, PromotionType, cause]);
+            asked.push([asking, PromotionType, cause, source]);
 
             return undefined;
           }
@@ -96,8 +98,12 @@ describe('grantPromotion', (): void => {
     );
 
     grantPromotion(swordsman, Veteran, 'government', dependencies);
+    grantPromotion(swordsman, Veteran, 'building', dependencies, Barracks);
 
-    expect(asked).to.eql([[swordsman, Veteran, 'government']]);
+    expect(asked).to.eql([
+      [swordsman, Veteran, 'government', null],
+      [swordsman, Veteran, 'building', Barracks],
+    ]);
     expect(hasPromotion(swordsman, Veteran, dependencies)).to.true;
   });
 
@@ -132,21 +138,29 @@ describe('grantPromotion', (): void => {
   it('gives experience through ExperienceAwarded when a rule answers { xp }', (): void => {
     const { dependencies, ruleRegistry, unit } = setUp(),
       swordsman = unit(),
-      awarded: [Unit, number, PromotionCause][] = [];
+      awarded: [Unit, number, PromotionCause, typeof Promotion, unknown][] = [];
 
     ruleRegistry.register(
       new GrantPromotion(new Effect(() => ({ xp: 5 }))),
       new ExperienceAwarded(
-        new Effect((to: Unit, xp: number, cause: PromotionCause): void => {
-          awarded.push([to, xp, cause]);
-        })
+        new Effect(
+          (
+            to: Unit,
+            xp: number,
+            cause: PromotionCause,
+            Replaced: typeof Promotion,
+            source: unknown
+          ): void => {
+            awarded.push([to, xp, cause, Replaced, source]);
+          }
+        )
       )
     );
 
-    expect(grantPromotion(swordsman, Veteran, 'event', dependencies)).to.eql({
-      xp: 5,
-    });
-    expect(awarded).to.eql([[swordsman, 5, 'event']]);
+    expect(
+      grantPromotion(swordsman, Veteran, 'event', dependencies, Barracks)
+    ).to.eql({ xp: 5 });
+    expect(awarded).to.eql([[swordsman, 5, 'event', Veteran, Barracks]]);
     expect(promotionLevel(swordsman, dependencies)).to.equal(0);
   });
 
@@ -193,6 +207,19 @@ describe('grantPromotion', (): void => {
     expect(ran).to.eql(['no answer', 'first']);
   });
 
+  it('skips a rule that is switched off', (): void => {
+    const { dependencies, ruleRegistry, unit } = setUp(),
+      swordsman = unit(),
+      off = new GrantPromotion(new Effect(() => null));
+
+    ruleRegistry.register(off, new GrantPromotion(new Effect(() => CombatI)));
+    off.disable();
+
+    expect(
+      grantPromotion(swordsman, Veteran, 'building', dependencies)
+    ).to.instanceof(CombatI);
+  });
+
   it("doesn't ask again about the promotion a rule answers with", (): void => {
     const { dependencies, ruleRegistry, unit } = setUp(),
       swordsman = unit();
@@ -211,6 +238,19 @@ describe('grantPromotion', (): void => {
     grantPromotion(swordsman, Veteran, 'building', dependencies);
 
     expect(asked).to.equal(1);
+  });
+
+  it('names a class that is not a promotion when it refuses it', (): void => {
+    const { dependencies, ruleRegistry, unit } = setUp(),
+      swordsman = unit();
+
+    ruleRegistry.register(
+      new GrantPromotion(new Effect(() => Barracks as any))
+    );
+
+    expect(() =>
+      grantPromotion(swordsman, Veteran, 'building', dependencies)
+    ).to.throw(TypeError, 'not Barracks.');
   });
 
   it('refuses an answer that is none of the three', (): void => {
@@ -322,6 +362,18 @@ describe('revokePromotions', (): void => {
     expect(
       revokePromotions(swordsman, [Veteran, CombatI], dependencies)
     ).to.eql([veteran, combatI]);
+  });
+
+  it('takes everything for a list holding Promotion, and nothing for an empty list', (): void => {
+    const { dependencies, revoked, swordsman } = withPromotions();
+
+    expect(revokePromotions(swordsman, [], dependencies)).to.eql([]);
+    expect(revoked[0][2]).to.false;
+
+    revokePromotions(swordsman, [Veteran, Promotion], dependencies);
+
+    expect(promotionLevel(swordsman, dependencies)).to.equal(0);
+    expect(revoked[1][2]).to.true;
   });
 
   it('takes those a filter picks', (): void => {

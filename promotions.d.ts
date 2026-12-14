@@ -42,17 +42,21 @@ export declare const hasPromotion: (
   PromotionType?: typeof Promotion,
   { unitImprovementRegistry }?: PromotionDependencies
 ) => boolean;
-/** How many promotions `unit` has: 0 for none. */
+/**
+ * How many promotions `unit` has: 0 for none. It counts instances, so a unit granted the same promotion twice (as
+ *  `grantPromotion` allows) counts it twice: read it as "has any" (`> 0`) unless the game grants each once.
+ */
 export declare const promotionLevel: (
   unit: Unit,
   dependencies?: PromotionDependencies
 ) => number;
 /**
- * Grants `unit` the promotion `PromotionType` for `cause`, unless a `GrantPromotion` rule answers otherwise (the first
+ * Grants `unit` the promotion `PromotionType` for `cause` (by `source`, the building, Wonder or government class that
+ *  gives it, if the caller names one), unless a `GrantPromotion` rule answers otherwise (the first
  *  answer wins):
  *
  * - another promotion class: that is granted instead (and not asked about again);
- * - `{ xp }`: `ExperienceAwarded` is processed with it, for a package that keeps experience, and nothing is granted;
+ * - `{ xp }`: `ExperienceAwarded` is processed with it (and what it replaced), for a package that keeps experience, and nothing is granted;
  * - `null`: nothing is granted.
  *
  * With no answer, `PromotionType` is granted, as a game did before it asked: a new instance is registered, whether or
@@ -62,11 +66,13 @@ export declare const grantPromotion: (
   unit: Unit,
   PromotionType: typeof Promotion,
   cause: PromotionCause,
-  { ruleRegistry, unitImprovementRegistry }?: PromotionDependencies
+  { ruleRegistry, unitImprovementRegistry }?: PromotionDependencies,
+  source?: unknown
 ) => GrantResult;
 /**
  * Takes `which` of `unit`'s promotions from it (all of them, by default), and processes `PromotionsRevoked` with what
- *  was taken, even when that was nothing. `'none'` takes nothing and runs no rule. Returns what was taken.
+ *  was taken, even when that was nothing. `everything` is true for `'all'`, `Promotion` or a list holding `Promotion`:
+ *  a filter is always partial, even one that picks every promotion. `'none'` takes nothing and runs no rule. Returns what was taken.
  */
 export declare const revokePromotions: (
   unit: Unit,

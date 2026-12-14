@@ -65,7 +65,7 @@ describe('promotionYield', (): void => {
     expect(rule.id()).to.null;
     expect(rule.descriptions()).to.eql([
       {
-        type: 'yield_percent',
+        type: 'promotion_yield',
         subject: Veteran,
         yield: Defence,
         value: 0.5,
@@ -158,6 +158,34 @@ describe('promotionStrength', (): void => {
 
     // A quarter of the attacker's base attack of 4.
     expect(fight()).to.eql([5, 2]);
+  });
+
+  it("adds to the attacker's attack, and `when` sees the defender", (): void => {
+    const state = setUp(),
+      { attacker, defender, fight } = battle(state),
+      seen: [Unit, Unit][] = [];
+
+    state.ruleRegistry.register(
+      promotionStrength(
+        {
+          Promotion: PikeLine,
+          share: 0.5,
+          side: 'attack',
+          when: (unit: Unit, other: Unit): boolean => {
+            seen.push([unit, other]);
+
+            return other === defender;
+          },
+        },
+        state.dependencies
+      )
+    );
+
+    state.unitImprovementRegistry.register(new PikeLine(attacker));
+
+    // Half the attacker's base attack of 4, on the 4 it fights at.
+    expect(fight()).to.eql([6, 2]);
+    expect(seen).to.eql([[attacker, defender]]);
   });
 
   it('describes itself, with what the caller adds', (): void => {

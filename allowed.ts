@@ -16,12 +16,16 @@ export const promotionClassOf = (
   { ruleRegistry = ruleRegistryInstance }: PromotionDependencies = {}
 ): string | null => firstAnswer(ruleRegistry, PromotionClass, UnitType) ?? null;
 
-/** What `PromotionType` needs: the first `PromotionAllowed` answer, or `null` when it can't be chosen. */
+/**
+ * What `PromotionType` needs, for `unit` (or in general, for `null`): the first `PromotionAllowed` answer, or `null`
+ *  when it can't be chosen.
+ */
 export const promotionRequirements = (
   PromotionType: typeof Promotion,
+  unit: Unit | null = null,
   { ruleRegistry = ruleRegistryInstance }: PromotionDependencies = {}
 ): PromotionRequirements | null =>
-  firstAnswer(ruleRegistry, PromotionAllowed, PromotionType) ?? null;
+  firstAnswer(ruleRegistry, PromotionAllowed, PromotionType, unit) ?? null;
 
 /**
  * Whether `unit` may choose `PromotionType` now: it can be chosen (`PromotionAllowed`), the unit's type has a class
@@ -33,7 +37,7 @@ export const canChoosePromotion = (
   PromotionType: typeof Promotion,
   dependencies: PromotionDependencies = {}
 ): boolean => {
-  const requirements = promotionRequirements(PromotionType, dependencies),
+  const requirements = promotionRequirements(PromotionType, unit, dependencies),
     unitClass = promotionClassOf(<typeof Unit>unit.constructor, dependencies);
 
   if (requirements === null || unitClass === null) {

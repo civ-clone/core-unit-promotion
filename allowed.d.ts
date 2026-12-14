@@ -7,9 +7,13 @@ export declare const promotionClassOf: (
   UnitType: typeof Unit,
   { ruleRegistry }?: PromotionDependencies
 ) => string | null;
-/** What `PromotionType` needs: the first `PromotionAllowed` answer, or `null` when it can't be chosen. */
+/**
+ * What `PromotionType` needs, for `unit` (or in general, for `null`): the first `PromotionAllowed` answer, or `null`
+ *  when it can't be chosen.
+ */
 export declare const promotionRequirements: (
   PromotionType: typeof Promotion,
+  unit?: Unit | null,
   { ruleRegistry }?: PromotionDependencies
 ) => PromotionRequirements | null;
 /**

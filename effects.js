@@ -22,14 +22,14 @@ const baseValue = (UnitType, YieldType, ruleRegistry = RuleRegistry_1.instance) 
 exports.baseValue = baseValue;
 /**
  * A unit `Yield` rule: a unit with `Promotion` always has `share` of its type's base `Yield` (`BaseYield`) added, named
- *  after the promotion's class, as a veteran's +50% attack is. Described as `{ type: 'yield_percent', subject:
+ *  after the promotion's class, as a veteran's +50% attack is. Described as `{ type: 'promotion_yield', subject:
  *  Promotion, yield, value: share, of: 'base' }`.
  */
 const promotionYield = ({ id, Promotion: PromotionType, share, Yield: YieldType, }, { ruleRegistry = RuleRegistry_1.instance, unitImprovementRegistry = UnitImprovementRegistry_1.instance, } = {}) => new Yield_1.Yield(...ids(id), new Criterion_1.default((unit, unitYield) => unitYield instanceof YieldType), new Criterion_1.default((unit) => (0, promotions_1.hasPromotion)(unit, PromotionType, { unitImprovementRegistry })), new Effect_1.default((unit, unitYield) => {
     unitYield.add((0, exports.baseValue)(unit.constructor, YieldType, ruleRegistry) *
         share, PromotionType.name);
 }), new Description_1.default({
-    type: 'yield_percent',
+    type: 'promotion_yield',
     subject: PromotionType,
     yield: YieldType,
     value: share,

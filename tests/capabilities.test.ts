@@ -71,7 +71,10 @@ describe('hasHealing', (): void => {
 
     expect(hasHealing({ rules })).to.false;
 
-    rules.register(new Heals(new Description({ type: 'heals_nearby' })));
+    rules.register(
+      new Heals(),
+      new Heals(new Description({ type: 'heals_nearby' }))
+    );
 
     expect(hasHealing({ rules })).to.false;
 

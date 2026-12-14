@@ -98,18 +98,22 @@ export const hasPromotion = (
         improvement instanceof PromotionType
     );
 
-/** How many promotions `unit` has: 0 for none. */
+/**
+ * How many promotions `unit` has: 0 for none. It counts instances, so a unit granted the same promotion twice (as
+ *  `grantPromotion` allows) counts it twice: read it as "has any" (`> 0`) unless the game grants each once.
+ */
 export const promotionLevel = (
   unit: Unit,
   dependencies: PromotionDependencies = {}
 ): number => promotionsOf(unit, dependencies).length;
 
 /**
- * Grants `unit` the promotion `PromotionType` for `cause`, unless a `GrantPromotion` rule answers otherwise (the first
+ * Grants `unit` the promotion `PromotionType` for `cause` (by `source`, the building, Wonder or government class that
+ *  gives it, if the caller names one), unless a `GrantPromotion` rule answers otherwise (the first
  *  answer wins):
  *
  * - another promotion class: that is granted instead (and not asked about again);
- * - `{ xp }`: `ExperienceAwarded` is processed with it, for a package that keeps experience, and nothing is granted;
+ * - `{ xp }`: `ExperienceAwarded` is processed with it (and what it replaced), for a package that keeps experience, and nothing is granted;
  * - `null`: nothing is granted.
  *
  * With no answer, `PromotionType` is granted, as a game did before it asked: a new instance is registered, whether or
@@ -122,14 +126,16 @@ export const grantPromotion = (
   {
     ruleRegistry = ruleRegistryInstance,
     unitImprovementRegistry = unitImprovementRegistryInstance,
-  }: PromotionDependencies = {}
+  }: PromotionDependencies = {},
+  source: unknown = null
 ): GrantResult => {
   const answer: GrantAnswer | undefined = firstAnswer(
     ruleRegistry,
     GrantPromotion,
     unit,
     PromotionType,
-    cause
+    cause,
+    source
   );
 
   if (answer === null) {
@@ -139,13 +145,22 @@ export const grantPromotion = (
   if (answer !== undefined && !isPromotionClass(answer)) {
     if (typeof answer.xp !== 'number' || !Number.isFinite(answer.xp)) {
       throw new TypeError(
-        `GrantPromotion: an answer is a Promotion class, { xp: number } or null, not ${JSON.stringify(
-          answer
-        )}.`
+        `GrantPromotion: an answer is a Promotion class, { xp: number } or null, not ${
+          typeof answer === 'function'
+            ? (answer as Function).name
+            : JSON.stringify(answer)
+        }.`
       );
     }
 
-    ruleRegistry.process(ExperienceAwarded, unit, answer.xp, cause);
+    ruleRegistry.process(
+      ExperienceAwarded,
+      unit,
+      answer.xp,
+      cause,
+      PromotionType,
+      source
+    );
 
     return { xp: answer.xp };
   }
@@ -159,7 +174,8 @@ export const grantPromotion = (
 
 /**
  * Takes `which` of `unit`'s promotions from it (all of them, by default), and processes `PromotionsRevoked` with what
- *  was taken, even when that was nothing. `'none'` takes nothing and runs no rule. Returns what was taken.
+ *  was taken, even when that was nothing. `everything` is true for `'all'`, `Promotion` or a list holding `Promotion`:
+ *  a filter is always partial, even one that picks every promotion. `'none'` takes nothing and runs no rule. Returns what was taken.
  */
 export const revokePromotions = (
   unit: Unit,
@@ -173,7 +189,10 @@ export const revokePromotions = (
     return [];
   }
 
-  const everything = which === 'all' || which === Promotion,
+  const everything =
+      which === 'all' ||
+      which === Promotion ||
+      (Array.isArray(which) && which.includes(Promotion)),
     picks = (promotion: Promotion): boolean =>
       everything
         ? true

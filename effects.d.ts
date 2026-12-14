@@ -31,7 +31,7 @@ export interface PromotionYieldOptions extends PromotionEffectOptions {
 }
 /**
  * A unit `Yield` rule: a unit with `Promotion` always has `share` of its type's base `Yield` (`BaseYield`) added, named
- *  after the promotion's class, as a veteran's +50% attack is. Described as `{ type: 'yield_percent', subject:
+ *  after the promotion's class, as a veteran's +50% attack is. Described as `{ type: 'promotion_yield', subject:
  *  Promotion, yield, value: share, of: 'base' }`.
  */
 export declare const promotionYield: (
