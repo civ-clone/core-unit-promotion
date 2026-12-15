@@ -104,6 +104,47 @@ export const promotionYield = (
     })
   );
 
+export interface PromotionFlatYieldOptions extends PromotionEffectOptions {
+  /** The amount added, whatever the unit type's base value: 1 is one more. */
+  value: number;
+  Yield: typeof YieldValue;
+}
+
+/**
+ * A unit `Yield` rule: a unit with `Promotion` always has `value` more `Yield`, named after the promotion's class, such
+ *  as a sentry's +1 sight. Described as `{ type: 'promotion_yield_flat', subject: Promotion, yield, value }`.
+ */
+export const promotionFlatYield = (
+  {
+    id,
+    Promotion: PromotionType,
+    value,
+    Yield: YieldType,
+  }: PromotionFlatYieldOptions,
+  {
+    unitImprovementRegistry = unitImprovementRegistryInstance,
+  }: PromotionEffectDependencies = {}
+): UnitYield =>
+  new UnitYield(
+    ...ids(id),
+    new Criterion(
+      (unit: Unit, unitYield: YieldValue): boolean =>
+        unitYield instanceof YieldType
+    ),
+    new Criterion((unit: Unit): boolean =>
+      hasPromotion(unit, PromotionType, { unitImprovementRegistry })
+    ),
+    new Effect((unit: Unit, unitYield: YieldValue): void => {
+      unitYield.add(value, PromotionType.name);
+    }),
+    new Description({
+      type: 'promotion_yield_flat',
+      subject: PromotionType,
+      yield: YieldType,
+      value,
+    })
+  );
+
 export interface PromotionStrengthOptions extends PromotionEffectOptions {
   /** The share of the unit type's base attack or defence added. */
   share: number;

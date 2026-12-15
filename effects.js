@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.promotionHealingSteps = exports.promotionHeal = exports.promotionMoves = exports.promotionStrength = exports.promotionYield = exports.baseValue = void 0;
+exports.promotionHealingSteps = exports.promotionHeal = exports.promotionMoves = exports.promotionStrength = exports.promotionFlatYield = exports.promotionYield = exports.baseValue = void 0;
 const Yields_1 = require("@civ-clone/core-unit/Yields");
 const Yield_1 = require("@civ-clone/core-unit/Rules/Yield");
 const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
@@ -36,6 +36,19 @@ const promotionYield = ({ id, Promotion: PromotionType, share, Yield: YieldType,
     of: 'base',
 }));
 exports.promotionYield = promotionYield;
+/**
+ * A unit `Yield` rule: a unit with `Promotion` always has `value` more `Yield`, named after the promotion's class, such
+ *  as a sentry's +1 sight. Described as `{ type: 'promotion_yield_flat', subject: Promotion, yield, value }`.
+ */
+const promotionFlatYield = ({ id, Promotion: PromotionType, value, Yield: YieldType, }, { unitImprovementRegistry = UnitImprovementRegistry_1.instance, } = {}) => new Yield_1.Yield(...ids(id), new Criterion_1.default((unit, unitYield) => unitYield instanceof YieldType), new Criterion_1.default((unit) => (0, promotions_1.hasPromotion)(unit, PromotionType, { unitImprovementRegistry })), new Effect_1.default((unit, unitYield) => {
+    unitYield.add(value, PromotionType.name);
+}), new Description_1.default({
+    type: 'promotion_yield_flat',
+    subject: PromotionType,
+    yield: YieldType,
+    value,
+}));
+exports.promotionFlatYield = promotionFlatYield;
 /**
  * A `Strength` rule (core-unit): in a battle, a unit with `Promotion` on the given `side` has `share` of its type's
  *  base attack or defence added when `when` says so. It is a share of the base value, not of the running total, so it
