@@ -63,7 +63,8 @@ Each builds one rule, with a `Description` so a Civilopedia can word it (`promot
   `share` of its type's base value added, named for the promotion, as a veteran's +50% is.
 - `promotionStrength({ id?, Promotion, share, side, when?, describe? })`: a core-unit `Strength` rule. In a battle, the
   attacker's attack or the defender's defence gains `share` of its type's base value when `when(unit, other)` holds. A
-  share of the base value, so the order `Strength` rules run in doesn't matter.
+  share of the base value, so the order `Strength` rules run in doesn't matter. `describe` adds fields that say when it
+  applies, in a form a reader can word: `{ against: [Naval] }`, `{ on: [Hills] }`, `{ inCity: true }`.
 - `promotionMoves({ id?, Promotion, moves })`: a `Yield` rule adding `Movement`.
 - `promotionHeal({ id?, Promotion, steps })`: a `PromotionHealing` rule. Units of the player on a tile with a unit that
   has the promotion heal `steps` more. It only matters in a game whose healing asks `PromotionHealing`.

@@ -18,6 +18,7 @@ class Veteran extends Promotion {}
 class PikeLine extends Promotion {}
 class Mobility extends Promotion {}
 class Medic extends Promotion {}
+class Mounted extends Unit {}
 
 describe('promotionYield', (): void => {
   it("adds a share of the type's base value, named for the promotion, only with the promotion", (): void => {
@@ -194,11 +195,11 @@ describe('promotionStrength', (): void => {
         Promotion: PikeLine,
         share: 0.5,
         side: 'defence',
-        describe: { against: 'mounted' },
+        describe: { against: [Mounted] },
       }).descriptions()
     ).to.eql([
       {
-        against: 'mounted',
+        against: [Mounted],
         type: 'promotion_strength',
         subject: PikeLine,
         yield: Defence,

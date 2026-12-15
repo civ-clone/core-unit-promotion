@@ -25,11 +25,12 @@
     "build": "npm run ts:compile && npm run prettier:format",
     "prettier:check": "prettier --config .prettierrc --check '**/*.ts'",
     "prettier:format": "prettier --config .prettierrc '**/*.ts' --write",
-    "test": "ts-mocha ./tests/*.test.ts",
+    "test": "ts-mocha --type-check ./tests/*.test.ts",
     "ts:compile": "tsc --build tsconfig.json"
   },
   "devDependencies": {
     "@civ-clone/core-player": "^0.1.10",
+    "@civ-clone/core-registry": "^0.1.6",
     "@civ-clone/core-rule": "^0.1.12",
     "@civ-clone/core-terrain": "^0.1.0",
     "@civ-clone/core-unit": "^0.1.33",
