@@ -1,5 +1,11 @@
-import { Attack, Defence, Movement } from '@civ-clone/core-unit/Yields';
 import {
+  Attack,
+  Defence,
+  Movement,
+  Visibility,
+} from '@civ-clone/core-unit/Yields';
+import {
+  promotionFlatYield,
   promotionHeal,
   promotionHealingSteps,
   promotionMoves,
@@ -18,6 +24,7 @@ class Veteran extends Promotion {}
 class PikeLine extends Promotion {}
 class Mobility extends Promotion {}
 class Medic extends Promotion {}
+class Sentry extends Promotion {}
 class Mounted extends Unit {}
 
 describe('promotionYield', (): void => {
@@ -71,6 +78,58 @@ describe('promotionYield', (): void => {
         yield: Defence,
         value: 0.5,
         of: 'base',
+      },
+    ]);
+  });
+});
+
+describe('promotionFlatYield', (): void => {
+  it('adds a flat amount, named for the promotion, only with the promotion, whatever the base value', (): void => {
+    const { dependencies, ruleRegistry, unit, unitImprovementRegistry } =
+        setUp(),
+      lookout = unit(),
+      rule = promotionFlatYield(
+        {
+          id: 'test:sentry/visibility',
+          Promotion: Sentry,
+          value: 1,
+          Yield: Visibility,
+        },
+        dependencies
+      );
+
+    ruleRegistry.register(rule);
+
+    expect(rule).to.instanceof(UnitYield);
+    expect(rule.id()).to.equal('test:sentry/visibility');
+
+    const [before, attackBefore] = lookout.yield(
+      new Visibility(),
+      new Attack()
+    );
+
+    unitImprovementRegistry.register(new Sentry(lookout));
+
+    const [after, attackAfter] = lookout.yield(new Visibility(), new Attack());
+
+    expect(after.value()).to.equal(before.value() + 1);
+    expect(after.values().map(([, provider]) => provider)).to.include('Sentry');
+    expect(attackAfter.value()).to.equal(attackBefore.value());
+  });
+
+  it('describes itself', (): void => {
+    expect(
+      promotionFlatYield({
+        Promotion: Sentry,
+        value: 1,
+        Yield: Visibility,
+      }).descriptions()
+    ).to.eql([
+      {
+        type: 'promotion_yield_flat',
+        subject: Sentry,
+        yield: Visibility,
+        value: 1,
       },
     ]);
   });

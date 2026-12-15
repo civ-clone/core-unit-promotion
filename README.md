@@ -61,6 +61,9 @@ Each builds one rule, with a `Description` so a Civilopedia can word it (`promot
 
 - `promotionYield({ id?, Promotion, share, Yield })`: a core-unit `Yield` rule. A unit with the promotion always has
   `share` of its type's base value added, named for the promotion, as a veteran's +50% is.
+- `promotionFlatYield({ id?, Promotion, value, Yield })`: a core-unit `Yield` rule. A unit with the promotion always has
+  `value` more of `Yield`, whatever its type's base value, named for the promotion: a sentry's +1 sight. Described as
+  `{ type: 'promotion_yield_flat', subject: Promotion, yield: Yield, value }`.
 - `promotionStrength({ id?, Promotion, share, side, when?, describe? })`: a core-unit `Strength` rule. In a battle, the
   attacker's attack or the defender's defence gains `share` of its type's base value when `when(unit, other)` holds. A
   share of the base value, so the order `Strength` rules run in doesn't matter. `describe` adds fields that say when it
