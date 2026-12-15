@@ -50,7 +50,11 @@ export interface PromotionStrengthOptions extends PromotionEffectOptions {
   side: 'attack' | 'defence';
   /** When it applies, given the unit with the promotion and the other side. Always, without. */
   when?: (unit: Unit, other: Unit) => boolean;
-  /** What the description adds to say when it applies (`{ against: 'mounted' }`, `{ on: [Hills] }`). */
+  /**
+   * What the description adds to say when it applies, such as `{ against: [Naval] }` or `{ on: [Hills, Forest] }`.
+   *  Use fields a reader can word: `on` and `attackingOnto` (terrain classes), `against` (unit classes), and `inCity`
+   *  or `attackingCity` (`true`). A string is part of the wording's key, so it needs wording of its own.
+   */
   describe?: {
     [field: string]: DescribedValue | undefined;
   };
