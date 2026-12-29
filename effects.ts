@@ -1,7 +1,7 @@
 import { Attack, Defence, Movement } from '@civ-clone/core-unit/Yields';
 import {
-  BaseYield,
   Yield as UnitYield,
+  baseYield,
 } from '@civ-clone/core-unit/Rules/Yield';
 import {
   DescribedValue,
@@ -48,13 +48,7 @@ export const baseValue = (
   UnitType: typeof Unit,
   YieldType: typeof YieldValue,
   ruleRegistry: RuleRegistry = ruleRegistryInstance
-): number => {
-  const baseYield = new YieldType();
-
-  ruleRegistry.process(BaseYield, UnitType, baseYield);
-
-  return baseYield.value();
-};
+): number => baseYield(ruleRegistry, UnitType, new YieldType()).value();
 
 export interface PromotionYieldOptions extends PromotionEffectOptions {
   /** The share of the unit type's base value added: 0.5 is half as much again. */

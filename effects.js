@@ -14,11 +14,7 @@ const Strength_1 = require("@civ-clone/core-unit/Rules/Strength");
 const promotions_1 = require("./promotions");
 const ids = (id) => (id === undefined ? [] : [id]);
 /** The value of `YieldType` that `UnitType` has before anything changes it (`BaseYield`). */
-const baseValue = (UnitType, YieldType, ruleRegistry = RuleRegistry_1.instance) => {
-    const baseYield = new YieldType();
-    ruleRegistry.process(Yield_1.BaseYield, UnitType, baseYield);
-    return baseYield.value();
-};
+const baseValue = (UnitType, YieldType, ruleRegistry = RuleRegistry_1.instance) => (0, Yield_1.baseYield)(ruleRegistry, UnitType, new YieldType()).value();
 exports.baseValue = baseValue;
 /**
  * A unit `Yield` rule: a unit with `Promotion` always has `share` of its type's base `Yield` (`BaseYield`) added, named
